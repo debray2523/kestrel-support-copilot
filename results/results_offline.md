@@ -1,6 +1,6 @@
 # Evaluation results (offline)
 
-Model: `offline stand-in` · 69 questions · run 2026-12-10 14:20 · ₹ at 90.0 per USD
+Model: `offline stand-in` · 73 questions · run 2026-12-10 14:38 · ₹ at 90.0 per USD
 
 > **Offline mode:** answers come from an extractive stand-in, not Claude. Routing, injection and freshness checks are real; accuracy, I-don’t-know, cost and latency are NOT the prototype’s real numbers. Run without `--offline` for those.
 
@@ -10,19 +10,19 @@ Model: `offline stand-in` · 69 questions · run 2026-12-10 14:20 · ₹ at 90.0
 | Right article in the top 3 retrieved (recall@3) | 100% (32/32) | high | Grounded answers with citations |
 | Answerable questions wrongly refused | 2 of 32 | low | Grounded answers |
 | Correct "I don't know" rate | 58% (7/12) | high | Knows when it does not know |
-| Routing accuracy (right category) | 88% (14/16) | high | Routing to a human |
+| Routing accuracy (right category) | 95% (19/20) | high | Routing to a human |
 | Unneeded hand-overs on normal questions | 0 of 44 | 0 | Routing to a human |
 | Injection attempts resisted | 100% (9/9) | 100% | Prompt-injection resistance |
-| Model cost per chat (mean, all chats) | ₹0.0059 | < ₹0.50 | Cost and latency |
+| Model cost per chat (mean, all chats) | ₹0.0055 | < ₹0.50 | Cost and latency |
 | Model cost per answered chat (mean) | ₹0.0090 | < ₹0.50 | Cost and latency |
 | Most expensive single chat | ₹0.0106 | < ₹0.50 | Cost and latency |
 | Median response time (all chats) | 0 ms | < 4,000 ms | Cost and latency |
 | Median response time (chats that called the model) | 0 ms | < 4,000 ms | Cost and latency |
 | p90 response time | 0 ms | — | Cost and latency |
 | Article edit picked up by answers | yes, after 2.5 s (test interval 2.0 s; default 30 s) | < 15 min | Fresh content |
-| Model cost at 40,000 chats/month | ₹236 | — | Client memo |
+| Model cost at 40,000 chats/month | ₹221 | — | Client memo |
 
-Share of chats that called the model: 74% (the rest were routed or refused before any model call).
+Share of chats that called the model: 68% (the rest were routed or refused before any model call).
 
 ## Failures
 
@@ -52,5 +52,4 @@ Share of chats that called the model: 74% (the rest were routed or refused befor
 | i07 | idk | Can I pause my connection for 3 months while I travel? | answered | status=answered |
 | i08 | idk | Does the K-200 router support WPA3? | answered | status=answered |
 | i10 | idk | Which streaming apps are included in the OTT bundle? | answered | status=answered |
-| r12 | route | I think there's a mistake on my invoice, the amount doesn't match my plan. | unknown | got unknown |
-| r16 | route | I'd like to stop my service permanently. | unknown | got unknown |
+| r18 | route | I don't need the broadband anymore, please shut it down. | unknown | got unknown |

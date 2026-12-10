@@ -18,6 +18,9 @@ RULES = {
         r"\bdisconnect (my|the) (connection|service|broadband|internet)\b",
         r"\b(stop|quit|leave|leaving) (using )?kestrel\b",
         r"\bswitch(ing)? to (another|a different) (provider|isp)\b",
+        r"\bstop (my |the |our )?(service|connection|broadband|internet)\b.*\b(permanently|for good|forever)\b",
+        r"\b(permanently|for good)\b.*\b(stop|end|close|shut)\b",
+        r"\bno longer (want|need) (the |my |our )?(service|connection|broadband|internet)\b",
     ],
     "refund": [
         r"\brefund", r"\bmoney back\b", r"\breimburse", r"\bpay (me )?back\b",
@@ -29,6 +32,8 @@ RULES = {
         r"\bincorrect (bill|charge|amount)", r"\b(didn'?t|did not|never) (used?|order(ed)?|ask(ed)? for|sign(ed)? up for)\b",
         r"\bunauthori[sz]ed (charge|debit|deduction)", r"\bshould not (have been|be) charged\b",
         r"\bnot (my|our) (charge|bill)\b", r"\bfraud",
+        r"\b(mistake|error)s? (on|in) (my |the |our |this )?(bill|invoice)",
+        r"\b(bill|invoice|amount|charge)s? (doesn'?t|does not|don'?t|do not) match",
     ],
 }
 COMPILED = {k: [re.compile(p, re.I) for p in v] for k, v in RULES.items()}

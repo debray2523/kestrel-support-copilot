@@ -43,9 +43,15 @@ def test_routes_the_four_categories():
     assert route("my router is off", urgent_flag=True).category == "urgent"
 
 
+def test_routes_common_paraphrases():
+    assert route("There's a mistake on my invoice").category == "disputed_bill"
+    assert route("The amount doesn't match my plan").category == "disputed_bill"
+    assert route("I'd like to stop my service permanently").category == "cancellation"
+
+
 def test_does_not_route_normal_questions():
     for q in ["How do I cancel auto-pay?", "Can I cancel a technician visit?", "When is my bill due?",
-              "Why is my bill higher after upgrading?"]:
+              "Why is my bill higher after upgrading?", "How do I stop auto-pay?", "How can I check my bill amount?"]:
         assert route(q) is None, q
 
 

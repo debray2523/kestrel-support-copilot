@@ -95,6 +95,20 @@ def freshness_test(llm, interval_s: float = 2.0) -> dict:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def check_credentials(llm) -> None:
+    """Fail loudly, before any work, if the API cannot be reached. Never fall back to offline."""
+    import anthropic
+    try:
+        llm.client.messages.count_tokens(model=config.MODEL, messages=[{"role": "user", "content": "ping"}])
+    except (anthropic.AuthenticationError, anthropic.PermissionDeniedError, TypeError) as e:
+        sys.exit("ERROR: no working Claude API credentials, so no live results were produced.\n"
+                 "Run `ant auth login`, or set ANTHROPIC_API_KEY, then try again.\n"
+                 "(For a plumbing check without a key, use --offline.)\n"
+                 f"Details: {e}")
+    except anthropic.APIConnectionError as e:
+        sys.exit(f"ERROR: cannot reach the Claude API ({e}). Check your network or proxy.")
+
+
 def pct(a, b):
     return f"{100 * a / b:.0f}% ({a}/{b})" if b else "n/a"
 
@@ -105,7 +119,13 @@ def main():
     p.add_argument("--questions", default=os.path.join(ROOT, "eval", "questions.jsonl"))
     a = p.parse_args()
     mode = "offline" if a.offline else "live"
-    llm = OfflineLLM() if a.offline else AnthropicLLM()
+    if a.offline:
+        print("OFFLINE run: answers come from a stand-in, not Claude. Quality, cost and latency numbers are not real.\n")
+        llm = OfflineLLM()
+    else:
+        llm = AnthropicLLM()
+        check_credentials(llm)
+        print(f"LIVE run against {config.MODEL}. This makes about {len(open(a.questions).readlines())} API calls.\n")
 
     index = BM25Index()
     ArticleWatcher(config.ARTICLES_DIR, index).refresh(force=True)

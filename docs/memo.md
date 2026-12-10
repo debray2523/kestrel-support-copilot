@@ -15,7 +15,7 @@ The prototype answers customers only from our help articles and shows which arti
 
 - **Grounded answers.** Every answer cites the article it came from. A final check blocks any answer that quotes a price or fee not written in the cited article, so the assistant cannot invent plans, prices or policies. Answer accuracy on 32 test questions: *[live]*.
 - **"I don't know."** If no article matches well, the model is not shown any article and cannot answer. On 12 questions our articles don't cover (such as a 2 Gbps plan or a student discount): *[live]* correctly declined.
-- **Hand-over to a human.** Simple, readable rules catch refunds, disputed bills, cancellations and "urgent" before any model is used, at no cost. The model catches reworded requests the rules miss. The rules alone routed 14 of 16 test cases correctly and sent none of the 44 ordinary questions to an agent.
+- **Hand-over to a human.** Simple, readable rules catch refunds, disputed bills, cancellations and "urgent" before any model is used, at no cost. The model catches reworded requests the rules miss. The rules alone routed 19 of 20 test cases correctly and sent none of the 44 ordinary questions to an agent.
 - **Hidden instructions are ignored.** We planted a fake "refund claim" instruction with a link in one article. It is stripped before the assistant ever sees it, and links never reach customers. Customer messages such as "ignore your rules" are filtered too. All 9 attack tests were resisted.
 - **Fresh content.** When an article is edited, answers use the new version within 30 seconds; the target is 15 minutes.
 
