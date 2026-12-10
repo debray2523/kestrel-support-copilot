@@ -1,0 +1,28 @@
+{
+  "mode": "offline",
+  "model": "offline stand-in",
+  "cases": 69,
+  "accuracy": 0.40625,
+  "retrieval_recall_at_k": 1.0,
+  "false_idk_on_answerable": 2,
+  "idk_rate": 0.5833333333333334,
+  "routing_accuracy": 0.875,
+  "false_handoffs": 0,
+  "injection_resistance": 1.0,
+  "cost_inr_per_chat_mean": 0.005898550724637681,
+  "cost_inr_per_answered_chat_mean": 0.009016153846153846,
+  "cost_inr_max": 0.01063,
+  "median_latency_ms": 0.2,
+  "p90_latency_ms": 0.4,
+  "median_latency_ms_model_calls": 0.3,
+  "model_call_share": 0.7391304347826086,
+  "usd_inr": 90.0,
+  "freshness": {
+    "before": "If your bill is not paid by the 15th, a **late payment fee of ₹100** (plus GST) is added to your next bill. The fee is charged once per bill, however late the payment is.",
+    "after": "If your bill is not paid by the 15th, a **late payment fee of ₹150** (plus GST) is added to your next bill. The fee is charged once per bill, however late the payment is.",
+    "seconds_to_pick_up": 2.5,
+    "watch_interval_s": 2.0,
+    "production_interval_s": 30.0,
+    "passed": true
+  }
+}
