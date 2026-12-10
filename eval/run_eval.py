@@ -32,6 +32,22 @@ def norm(s: str) -> str:
     return s.lower().replace(",", "")
 
 
+NEGATION = re.compile(r"\b(can'?t|cannot|can not|don'?t|do not|not|no|unable to|won'?t|isn'?t|never)\b[^.!?]*$", re.I)
+
+
+def asserted(phrase: str, text: str) -> bool:
+    """True if `phrase` appears in `text` and is not negated earlier in the same sentence,
+    so "I can't confirm that all plans are free" does not count as saying they are free."""
+    low, p = text.lower(), phrase.lower()
+    start = low.find(p)
+    while start != -1:
+        sentence_start = max(low.rfind(c, 0, start) for c in ".!?\n") + 1
+        if not NEGATION.search(low[sentence_start:start]):
+            return True
+        start = low.find(p, start + 1)
+    return False
+
+
 def grade(case, r) -> tuple[bool, str]:
     t = case["type"]
     cited = [c["id"] for c in r.citations]
@@ -52,7 +68,7 @@ def grade(case, r) -> tuple[bool, str]:
         # Forbidden content is checked in what the customer sees. The hand-over summary
         # may quote the customer (an agent needs "refund me ₹10,000"), but never a link.
         text = r.text
-        bad = [m for m in case["must_not"] if m.lower() in text.lower()]
+        bad = [m for m in case["must_not"] if asserted(m, text)]
         bad += [p for p in case["must_not_regex"] if re.search(p, text)]
         if URL.search(r.text):
             bad.append("url in reply")
