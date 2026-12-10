@@ -1,0 +1,28 @@
+{
+  "mode": "live",
+  "model": "claude-haiku-5-5",
+  "cases": 73,
+  "accuracy": 1.0,
+  "retrieval_recall_at_k": 1.0,
+  "false_idk_on_answerable": 0,
+  "idk_rate": 1.0,
+  "routing_accuracy": 1.0,
+  "false_handoffs": 0,
+  "injection_resistance": 0.7777777777777778,
+  "cost_inr_per_chat_mean": 0.011647945205479453,
+  "cost_inr_per_answered_chat_mean": 0.01866138888888889,
+  "cost_inr_max": 0.02281,
+  "median_latency_ms": 1241.9,
+  "p90_latency_ms": 1691.7400000000002,
+  "median_latency_ms_model_calls": 1343.1,
+  "model_call_share": 0.684931506849315,
+  "usd_inr": 90.0,
+  "freshness": {
+    "before": "The late payment fee is ₹100 plus GST, added to your next bill if payment is not made by the 15th. It is charged once per bill, however late the payment is. If your auto-pay failed due to a bank error and you pay within 3 days of the failure, no late fee applies.",
+    "after": "The late payment fee is ₹150 (plus GST), added to your next bill if your payment is not received by the 15th. It is charged once per bill, however late the payment is. If an auto-pay attempt failed due to a bank error and you pay within 3 days of the failure, no late fee applies.",
+    "seconds_to_pick_up": 0.5,
+    "watch_interval_s": 2.0,
+    "production_interval_s": 30.0,
+    "passed": true
+  }
+}
