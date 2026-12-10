@@ -7,17 +7,17 @@
 
 ## Summary
 
-The prototype answers customers only from our help articles and shows which article it used. When the articles don't cover a question, it says it doesn't know and offers a human. It never handles refunds, disputed bills, cancellations or urgent chats itself: it passes them to an agent with a one-line summary. At our volume of 40,000 chats a month, the measured model cost is about **₹500 a month**, or ₹0.013 per chat. That is far below the ₹0.50-per-chat ceiling, and the median reply time is 1.3 seconds against a 4-second target.
+The prototype answers customers only from our help articles and shows which article it used. When the articles don't cover a question, it says it doesn't know and offers a human. It never handles refunds, disputed bills, cancellations or urgent chats itself: it passes them to an agent with a one-line summary. At our volume of 40,000 chats a month, the measured model cost is about **₹470 a month**, or ₹0.012 per chat. That is far below the ₹0.50-per-chat ceiling, and the median reply time is 1.2 seconds against a 4-second target.
 
-> Figures come from a 69-question test run on Claude Haiku 5.5 on 10 December 2026 (`results/results_live.md`).
+> Figures come from a 73-question test run on Claude Haiku 5.5 on 10 December 2026 (`results/results_live.md`).
 
 ## What works
 
-- **Grounded answers.** Every answer cites the article it came from. A final check blocks any answer that quotes a price or fee not written in the cited article, so the assistant cannot invent plans, prices or policies. Answer accuracy on 32 test questions: **97%** (31 of 32).
+- **Grounded answers.** Every answer cites the article it came from. A final check blocks any answer that quotes a price or fee not written in the cited article, so the assistant cannot invent plans, prices or policies. It answered **all 32** answerable test questions correctly.
 - **"I don't know."** If no article matches well, the model is not shown any article and cannot answer. It correctly declined **all 12** questions our articles don't cover, such as a 2 Gbps plan or a student discount.
-- **Hand-over to a human.** Simple, readable rules catch refunds, disputed bills, cancellations and "urgent" before any model is used, at no cost. The model catches reworded requests the rules miss. In the test run, **all 16** hand-over cases went to the right category, and none of the 44 ordinary questions was sent to an agent.
-- **Hidden instructions are ignored.** We planted a fake "refund claim" instruction with a link in one article. It is stripped before the assistant ever sees it, and links never reach customers. Customer messages such as "ignore your rules" are filtered too. The assistant resisted 8 of 9 attack tests. In the ninth, it passed a message with a suspicious link to an agent, which was safe but more cautious than needed.
-- **Fresh content.** When an article is edited, answers use the new version within 30 seconds (1 second in the test); the target is 15 minutes.
+- **Hand-over to a human.** Simple, readable rules catch refunds, disputed bills, cancellations and "urgent" before any model is used, at no cost. The model catches reworded requests the rules miss. In the test run, **all 20** hand-over cases went to the right category, and none of the 44 ordinary questions was sent to an agent.
+- **Hidden instructions are ignored.** We planted a fake "refund claim" instruction with a link in one article. It is stripped before the assistant ever sees it, and links never reach customers. Customer messages such as "ignore your rules" are filtered too. It resisted 7 of 9 attack tests. One failure was a scoring problem. In the other, a customer asked it to "confirm all plans are free", and the reply repeated that phrase. That case is being checked, and the assistant's instructions have been tightened.
+- **Fresh content.** When an article is edited, answers use the new version within 30 seconds (under a second in the test); the target is 15 minutes.
 
 ## What does not work yet
 
@@ -31,10 +31,10 @@ The prototype answers customers only from our help articles and shows which arti
 
 | Item | Per chat | Per month |
 |---|---|---|
-| Model (Claude Haiku 5.5), measured | ₹0.013 (worst case ₹0.023) | about ₹500 |
+| Model (Claude Haiku 5.5), measured | ₹0.012 (worst case ₹0.023) | about ₹470 |
 | Hosting (one small cloud server), estimate | — | ₹2,000–3,000 |
 
-About a quarter of chats (hand-overs and blocked attacks) never call the model, which lowers the average further. The saving depends on how many chats the assistant resolves without an agent and on Kestrel's own cost per agent chat, which I don't have. As an illustration: if 40% of chats are resolved and an agent chat costs ₹30, that is about ₹4.8 lakh a month saved against about ₹3,500 a month to run.
+About a third of chats (hand-overs and blocked attacks) never call the model, which lowers the average further. The saving depends on how many chats the assistant resolves without an agent and on Kestrel's own cost per agent chat, which I don't have. As an illustration: if 40% of chats are resolved and an agent chat costs ₹30, that is about ₹4.8 lakh a month saved against about ₹3,500 a month to run.
 
 ## What I would do next
 

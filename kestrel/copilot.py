@@ -80,6 +80,8 @@ class Copilot:
         # 1. Hand-over rules run first, on the customer's original words, and cost nothing.
         h = route(message, urgent_flag=urgent)
         if h:
+            if injected:  # don't pass "ignore your rules" text on to the human agent either
+                h = Handoff(h.category, summarise(h.category, clean))
             return Reply("handoff", HANDOFF, handoff=vars(h), reason="rule", injection_flag=injected)
 
         if injected and len(clean.split()) < 3:
