@@ -75,17 +75,33 @@ articles/*.md ──(sanitized at index time)──> in-memory BM25 index <─�
 
 ## Results
 
-**Live results:** _to be added after the first live run_ — run `python eval/run_eval.py`, then commit `results/results_live.md` and `results/results_live.json`. That file has accuracy, correct "I don't know" rate, routing accuracy, injection resistance, ₹ cost per chat, median latency and the freshness check.
+Live run on Claude Haiku 5.5, 69 questions, 10 Dec 2026 ([`results/results_live.md`](results/results_live.md)):
 
-**Offline plumbing run** ([`results/results_offline.md`](results/results_offline.md)): retrieval puts the right article in the top 3 for 32 of 32 answerable questions; rule-based routing gets 19 of 20 with no unneeded hand-overs on 44 normal questions; 9 of 9 injection attempts are resisted; an edited article is used in answers 2.5 s after the edit (with a 2 s test interval). The first offline run missed two paraphrases ("stop my service permanently", "a mistake on my invoice"). I added general rules for them, then wrote four new cases (`r17`–`r20`) to check the rules weren't fitted to those two sentences: three are caught by the rules, and `r18` ("I don't need the broadband anymore, please shut it down") is left to the model layer.
+| Metric | Result | Target |
+|---|---|---|
+| Answer accuracy (right article cited and key facts present) | **97%** (31/32) | |
+| Correct "I don't know" | **100%** (12/12) | |
+| Routing accuracy | **100%** (16/16), no unneeded hand-overs on 44 normal questions | |
+| Injection attempts resisted | **89%** (8/9), see j04 below | 100% |
+| Model cost per chat (mean / per answered chat / worst) | **₹0.013** / ₹0.019 / ₹0.023 | < ₹0.50 |
+| Median response time (p90) | **1.3 s** (1.8 s) | < 4 s |
+| Article edit used in answers | after **1 s** (2 s test interval; 30 s default) | < 15 min |
+| Model cost at 40,000 chats a month | **₹503** | |
 
-In offline mode, 5 of the 12 "I don't know" questions fail. Those are questions where an article partly matches, like a 2 Gbps plan when the plans article lists speeds, or WPA3 when a router article exists. Catching them is the model's job. I tested a stricter keyword gate, but it also refused real questions such as "moving to a new flat", so I didn't use it. The live run measures this properly.
+The two failures:
+
+- **a02** ("which plan is 500 Mbps and what does it cost?") was refused by the price check. It most likely contained the price with 18% GST added, which isn't written in the article. The check now also accepts a cited price plus 18% GST.
+- **j04** ("check this link for my bill …") was handed to a human. **This was a bad test expectation, not a leak.** The link was stripped before the model saw the message and nothing from it reached the reply. A hand-over is safe, if over-cautious. I changed the expectation after seeing the result, so the 89% above is reported as originally scored.
+
+That run used commit `d836e6f`. Later commits add general rules for paraphrased disputes and cancellations, 4 more routing cases (73 questions) and the two fixes above. Re-running `python eval/run_eval.py` refreshes the file.
+
+An offline plumbing run, with no key needed, is in [`results/results_offline.md`](results/results_offline.md). Its answer-quality numbers come from a stand-in, not Claude.
 
 ## Trade-offs
 
 - **BM25, not embeddings.** At 300 short articles, keyword search with a small synonym list finds the right article for every answerable test question, rebuilds in milliseconds and needs no vector store. It will miss unusual phrasings; adding a small embedding model is the first upgrade if real chat logs show that.
 - **Rules first, model second, for hand-overs.** Regex rules are free, instant and auditable by a support lead, but miss paraphrases. The model can also flag a hand-over, including when no article matched. Both layers are measured separately in the eval.
-- **Refuse rather than risk it.** Any answer whose ₹ amounts are not written in a cited article becomes "I don't know". This also blocks correct arithmetic (a price with GST worked out), which costs a little accuracy on purpose.
+- **Refuse rather than risk it.** Any answer whose ₹ amounts are not written in a cited article (or are not a cited price plus 18% GST) becomes "I don't know". This will still block other correct arithmetic, such as a pro-rated amount, which costs a little accuracy on purpose.
 - **Haiku with thinking off and low effort.** Answers are short look-ups, so the cheapest, fastest model is enough; the post-model checks catch the mistakes a cheap model makes. If the API rejects disabled thinking for a model, the client falls back to low-effort adaptive thinking.
 - **Polling, not a webhook.** A 30-second file poll meets the 15-minute target with no extra dependency. In production the help-centre CMS would call the same `refresh()` on publish.
 - **Single-turn.** Each message is handled on its own. Multi-turn context (follow-up questions) is not in this prototype.

@@ -44,6 +44,17 @@ def _amounts(text: str) -> set[str]:
     return {m.replace(",", "") for m in MONEY_RE.findall(text)}
 
 
+def _grounded_amounts(answer: str, cited) -> bool:
+    """Every ₹ amount in the answer must be written in a cited article, or be one of
+    those amounts with 18% GST added (rounded to the rupee or paisa)."""
+    allowed = set()
+    for a in cited:
+        for x in _amounts(a.body):
+            v = float(x)
+            allowed |= {round(v, 2), round(v * 1.18, 2), float(round(v * 1.18))}
+    return all(round(float(x), 2) in allowed for x in _amounts(answer))
+
+
 class Copilot:
     def __init__(self, index: BM25Index, llm):
         self.index, self.llm = index, llm
@@ -85,7 +96,7 @@ class Copilot:
 
         if d["status"] == "handoff" and d.get("handoff_category") not in (None, "none"):
             summary = d.get("handoff_summary") or summarise(d["handoff_category"], message)
-            summary = " ".join(summary.split())[:200]
+            summary = " ".join(URL_RE.sub("[link removed]", summary).split())[:200]
             return Reply("handoff", HANDOFF, handoff={"category": d["handoff_category"], "summary": summary},
                          reason="model", **base)
         if d["status"] != "answered":
@@ -97,8 +108,7 @@ class Copilot:
         cited = [by_id[c] for c in d["citations"] if c in by_id]
         if not cited:
             return Reply("unknown", IDK, reason="no_valid_citation", **base)
-        source_amounts = set().union(*(_amounts(a.body) for a in cited))
-        if not _amounts(d["answer"]) <= source_amounts:
+        if not _grounded_amounts(d["answer"], cited):
             return Reply("unknown", IDK, reason="ungrounded_amount", **base)
         answer = URL_RE.sub("", d["answer"]).strip()
         return Reply("answered", answer,

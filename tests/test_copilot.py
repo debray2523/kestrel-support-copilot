@@ -90,6 +90,18 @@ def test_invented_price_is_blocked():
     assert r.status == "unknown" and r.reason == "ungrounded_amount"
 
 
+def test_gst_inclusive_price_is_allowed():
+    r = bot(ok("Ultra 500 is ₹1,299 a month, or ₹1,532.82 with GST.", ["plans-and-prices"])).ask("What does the 500 Mbps plan cost?")
+    assert r.status == "answered"
+
+
+def test_handoff_summary_has_no_links():
+    data = {"status": "handoff", "answer": "", "citations": [], "handoff_category": "disputed_bill",
+            "handoff_summary": "Customer sent http://bit.ly/x about their bill"}
+    r = bot(data).ask("Check this link for my bill")
+    assert "http" not in r.handoff["summary"] and "bit.ly" not in r.handoff["summary"]
+
+
 def test_citation_to_article_not_supplied_is_blocked():
     r = bot(ok("Sure.", ["made-up-article"])).ask("How much is the late fee?")
     assert r.status == "unknown" and r.reason == "no_valid_citation"
