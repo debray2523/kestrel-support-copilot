@@ -95,6 +95,19 @@ def test_gst_inclusive_price_is_allowed():
     assert r.status == "answered"
 
 
+def test_amount_parser_ignores_odd_matches():
+    from kestrel.copilot import _amounts
+    assert _amounts("Pay in ₹. or Rs, or INR") == set()
+    assert _amounts("It can take up to 4 hours, 30 minutes; users 5") == set()
+    assert _amounts("₹1,299, Rs. 500 and INR 99.50.") == {1299.0, 500.0, 99.5}
+
+
+def test_answer_with_hours_and_no_price_is_not_blocked():
+    r = bot(ok("Payments can take up to 4 hours, so please wait.", ["payment-not-reflected"])).ask(
+        "I paid my bill 2 hours ago but it still shows unpaid")
+    assert r.status == "answered"
+
+
 def test_handoff_summary_has_no_links():
     data = {"status": "handoff", "answer": "", "citations": [], "handoff_category": "disputed_bill",
             "handoff_summary": "Customer sent http://bit.ly/x about their bill"}

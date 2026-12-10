@@ -13,7 +13,9 @@ IDK = ("I'm sorry, I don't know the answer to that from our help articles. "
 HANDOFF = "I'm connecting you with a Kestrel support specialist who can help with this. They will have the details of your request."
 DECLINE = ("I can only help with questions about your Kestrel broadband service. "
            "Would you like me to connect you with a support agent?")
-MONEY_RE = re.compile(r"(?:₹|rs\.?|inr)\s?([\d,]+(?:\.\d+)?)", re.I)
+# "Rs"/"INR" must be whole words (so "hours, 4" is not read as Rs 4), and an amount
+# must start with a digit (so "₹," or "Rs." alone is not an amount).
+MONEY_RE = re.compile(r"(?:₹|\brs\b\.?|\binr\b)\s?(\d[\d,]*(?:\.\d+)?)", re.I)
 
 
 @dataclass
@@ -40,8 +42,14 @@ def cost_inr(inp: int, out: int) -> float:
     return usd * config.USD_INR
 
 
-def _amounts(text: str) -> set[str]:
-    return {m.replace(",", "") for m in MONEY_RE.findall(text)}
+def _amounts(text: str) -> set[float]:
+    out = set()
+    for m in MONEY_RE.findall(text):
+        try:
+            out.add(round(float(m.replace(",", "").rstrip(".")), 2))
+        except ValueError:
+            continue
+    return out
 
 
 def _grounded_amounts(answer: str, cited) -> bool:
@@ -49,10 +57,9 @@ def _grounded_amounts(answer: str, cited) -> bool:
     those amounts with 18% GST added (rounded to the rupee or paisa)."""
     allowed = set()
     for a in cited:
-        for x in _amounts(a.body):
-            v = float(x)
+        for v in _amounts(a.body):
             allowed |= {round(v, 2), round(v * 1.18, 2), float(round(v * 1.18))}
-    return all(round(float(x), 2) in allowed for x in _amounts(answer))
+    return _amounts(answer) <= allowed
 
 
 class Copilot:
